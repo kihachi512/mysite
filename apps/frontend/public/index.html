@@ -92,6 +92,8 @@
       --rule: rgba(238, 238, 232, 0.18);
       --rule-soft: rgba(238, 238, 232, 0.09);
       --wash: rgba(238, 238, 232, 0.05);
+      --accent: #a9bf9c;          /* 苔の緑。今いる欄・リンクの下線・札だけに使う */
+      --accent-soft: rgba(169, 191, 156, 0.16);
       --measure: 46rem;
     }
 
@@ -129,9 +131,23 @@
       padding: 14px 24px;
       display: flex;
       align-items: baseline;
-      justify-content: flex-end;
+      justify-content: space-between;
       gap: 20px;
       flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    /* スマホではメニューを優先し、名前は出さない（ページの一番上に大きく出ているため） */
+    @media (max-width: 560px) {
+      .brand { display: none; }
+      .bar { justify-content: flex-end; }
     }
 
     nav.site ul {
@@ -156,6 +172,7 @@
 
     nav.site a:hover,
     nav.site a:focus-visible { color: var(--ink); border-bottom-color: var(--ink); }
+    nav.site a[aria-current="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 
     /* スマホでも5つの項目が一行に収まるように詰める */
     @media (max-width: 480px) {
@@ -311,90 +328,100 @@
       dl.facts > div { grid-template-columns: 1fr; }
     }
 
-    /* ---------- works archive ---------- */
-    .year-group { margin-bottom: 40px; }
+    /* ---------- works archive / selected：目次のような一覧 ---------- */
+    .year-group {
+      display: grid;
+      grid-template-columns: 5.5rem 1fr;
+      gap: 0 16px;
+      margin-bottom: 36px;
+    }
 
     .year-label {
       font-size: 13px;
-      letter-spacing: 0.3em;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      font-variant-numeric: tabular-nums;
       color: var(--ink-faint);
-      margin: 0 0 10px;
+      margin: 0;
+      padding-top: 14px;
     }
 
-    .work {
+    .rows { border-top: 1px solid var(--rule); }
+
+    .row {
       display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 6px 20px;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 2px 20px;
       align-items: baseline;
-      padding: 16px 2px;
-      border-top: 1px solid var(--rule-soft);
+      padding: 13px 2px 14px;
+      border-bottom: 1px solid var(--rule-soft);
     }
 
-    .work:last-child { border-bottom: 1px solid var(--rule-soft); }
+    .row-title { font-size: 16px; letter-spacing: 0.08em; min-width: 0; }
 
-    .work-title { font-size: 16px; letter-spacing: 0.1em; }
-
-    /* 一覧に出す一首。狭い画面でも一行に収まるよう字の大きさを画面幅から決めます */
-    .work-excerpt {
-      grid-column: 1 / -1;
-      font-size: min(15px, 2.5vw);
-      line-height: 2;
-      letter-spacing: 0.01em;
-      white-space: nowrap;
-      margin-top: 2px;
+    .row-title a {
+      text-decoration: none;
+      background-image: linear-gradient(var(--rule), var(--rule));
+      background-size: 100% 1px;
+      background-position: 0 100%;
+      background-repeat: no-repeat;
+      padding-bottom: 2px;
+      transition: background-image 0.2s ease, color 0.2s ease;
     }
 
-    .work-venue {
-      grid-column: 1 / -1;
+    .row-title a:hover,
+    .row-title a:focus-visible {
+      color: var(--accent);
+      background-image: linear-gradient(var(--accent), var(--accent));
+    }
+
+    /* 年月・媒体・リンクは文章のように流し、狭い画面では自然に折り返す */
+    .row-meta {
+      grid-column: 1;
       font-size: 13px;
-      line-height: 1.85;
+      line-height: 1.8;
       color: var(--ink-soft);
     }
 
-    .work-note {
-      grid-column: 1 / -1;
-      font-size: 13px;
-      line-height: 1.85;
+    .row-meta > * { margin-right: 14px; }
+    .row-meta > *:last-child { margin-right: 0; }
+    .row-meta a { white-space: nowrap; }
+
+    .row-meta a {
       color: var(--ink-faint);
-    }
-
-    .work-links {
-      grid-column: 1 / -1;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 20px;
-      font-size: 13px;
-      margin-top: 2px;
-    }
-
-    .work-links a {
       text-decoration: none;
       border-bottom: 1px solid var(--rule);
-      padding-bottom: 2px;
     }
 
-    .work-links a:hover,
-    .work-links a:focus-visible { border-bottom-color: var(--ink); }
+    .row-meta a:hover,
+    .row-meta a:focus-visible { color: var(--accent); border-bottom-color: var(--accent); }
 
-    /* 結果の札（佳作など）。目に留まるよう、文字と地の色を反転させています */
-    .result {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      color: var(--paper);
-      background: var(--ink);
-      white-space: nowrap;
-      padding: 4px 12px;
-      border-radius: 4px;
-    }
+    .row-meta a::after { content: " ↗"; font-size: 0.9em; }
 
-    /* ---------- selected（掲載・入選） ---------- */
-    .sel-list { margin-top: 8px; }
-    .sel-date {
+    .row-date {
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.08em;
       color: var(--ink-faint);
-      margin-right: 12px;
+    }
+
+    /* 結果の札（佳作・紹介など）：苔色の細い枠で、一覧の中で静かに目に留まるように */
+    .result {
+      grid-column: 2;
+      grid-row: 1;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      white-space: nowrap;
+      padding: 1px 10px;
+      border-radius: 999px;
+    }
+
+    @media (max-width: 560px) {
+      .year-group { grid-template-columns: 1fr; }
+      .year-label { padding: 0 0 6px; }
     }
 
     /* ---------- netprint ---------- */
@@ -507,6 +534,7 @@
 <body>
   <header class="site">
     <div class="bar">
+      <a class="brand" href="#top">齊藤智都</a>
       <nav class="site">
         <ul>
           <li><a href="#profile">Profile</a></li>
@@ -767,44 +795,40 @@
 
       const years = [...new Set(WORKS.map((w) => w.year))].sort((a, b) => String(b).localeCompare(String(a)));
 
+      /* 題名そのものが縦書きページへのリンク。掲載誌などは右上の小さなリンクにします */
       host.innerHTML = years.map((year) => {
         const items = WORKS.filter((w) => w.year === year).map((w) => {
           const title = w.read
             ? `<a href="${esc(w.read)}">${esc(w.title)}</a>`
             : esc(w.title);
-          const links = [
-            w.read ? `<a href="${esc(w.read)}">縦書きで読む</a>` : '',
-            w.url ? `<a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">${esc(w.linkText || '掲載誌を見る')}</a>` : ''
-          ].filter(Boolean).join('');
+          const ext = w.url
+            ? `<a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">${esc(w.linkText || '掲載誌')}</a>`
+            : '';
           return `
-            <div class="work">
-              <div class="work-title">${title}</div>
-              ${w.result ? `<div class="result">${esc(w.result)}</div>` : '<div></div>'}
-              ${w.excerpt ? `<div class="work-excerpt">${esc(w.excerpt)}</div>` : ''}
-              <div class="work-venue">${esc(w.venue)}</div>
-              ${w.note ? `<div class="work-note">${esc(w.note)}</div>` : ''}
-              ${links ? `<div class="work-links">${links}</div>` : ''}
+            <div class="row">
+              <div class="row-title">${title}</div>
+              ${w.result ? `<span class="result">${esc(w.result)}</span>` : ''}
+              <div class="row-meta"><span>${esc(w.venue)}</span>${ext}</div>
             </div>`;
         }).join('');
 
-        return `<div class="year-group"><p class="year-label">${esc(year)}</p>${items}</div>`;
+        return `<div class="year-group"><p class="year-label">${esc(year)}</p><div class="rows">${items}</div></div>`;
       }).join('');
     }
 
     function renderSelected() {
       const host = document.getElementById('selectedList');
-      host.innerHTML = SELECTED.map((w) => {
+      host.innerHTML = `<div class="rows">${SELECTED.map((w) => {
         const link = w.url
-          ? `<div class="work-links"><a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">結果を見る</a></div>`
+          ? `<a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">結果を見る</a>`
           : '';
         return `
-          <div class="work">
-            <div class="work-title">${esc(w.poem)}</div>
-            ${w.result ? `<div class="result">${esc(w.result)}</div>` : '<div></div>'}
-            <div class="work-venue"><span class="sel-date">${esc(w.date)}</span>${esc(w.venue)}</div>
-            ${link}
+          <div class="row">
+            <div class="row-title">${esc(w.poem)}</div>
+            ${w.result ? `<span class="result">${esc(w.result)}</span>` : ''}
+            <div class="row-meta"><span class="row-date">${esc(w.date)}</span><span>${esc(w.venue)}</span>${link}</div>
           </div>`;
-      }).join('');
+      }).join('')}</div>`;
       document.getElementById('selected').hidden = !SELECTED.length;
     }
 
@@ -862,6 +886,21 @@
     document.getElementById('year').textContent = new Date().getFullYear();
     renderWorks();
     renderSelected();
+
+    /* いま読んでいる欄を、上のメニューで苔色にします */
+    if (typeof window !== 'undefined' && 'IntersectionObserver' in window) {
+      const navLinks = [...document.querySelectorAll('nav.site a')];
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          for (const a of navLinks) a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + e.target.id));
+        }
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      for (const a of navLinks) {
+        const sec = document.querySelector(a.getAttribute('href'));
+        if (sec) io.observe(sec);
+      }
+    }
     renderLinks();
 
     renderNetprint();
