@@ -164,7 +164,6 @@
       .poems p { letter-spacing: 0; }
       header.site { padding: 10px 18px; }
       footer.site { padding: 10px 18px 14px; }
-      .hint { display: none; }
     }
 
     .tate .colophon {
@@ -190,6 +189,11 @@
       color: var(--ink-faint);
     }
 
+
+    /* 掲載誌へのリンクがないページでは、下の帯ごと出しません */
+    footer.site { justify-content: flex-end; }
+    footer.site:not(:has(a)) { display: none; }
+
   </style>
 </head>
 <body>
@@ -210,13 +214,25 @@
       <p>堕ちていく円盤はみな重力を知らない星の犬を乗せてる</p>
       <p>夜明けまでロックバンドが支持される国であなたはネモフィラを挿す</p>
     </div>
-    <p class="colophon">「かばん」二〇二六年十月号より<br />全八首</p>
+    <p class="colophon">「かばん」二〇二六年十月号より</p>
   </main>
 
   <footer class="site">
-    <span class="hint">横にスクロールしてお読みください</span>
     <a class="back" href="https://www.kaban-tanka.jp/" target="_blank" rel="noopener noreferrer">掲載誌を見る</a>
   </footer>
+
+  <script>
+    /* マウスのホイール（縦の回転）でも、縦書きの本文が横に進むようにします */
+    (() => {
+      const tate = document.querySelector('.tate');
+      if (!tate) return;
+      tate.addEventListener('wheel', (e) => {
+        if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        tate.scrollLeft -= e.deltaY;
+        e.preventDefault();
+      }, { passive: false });
+    })();
+  </script>
 
 </body>
 </html>
