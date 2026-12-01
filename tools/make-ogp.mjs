@@ -73,19 +73,20 @@ const faces = await fontFaces(poem + '齊藤智都歌人');
 /* 歌が長いときは字を縮めて一行に収めます（左右 96px の余白を除いた 1008px に収める） */
 const poemSize = poem.length > 32 ? 25 : poem.length > 28 ? 27 : 29;
 
+/* 差し色はサイトと同じ翡翠の緑（#5fd49c）。円相・肩書き・区切り線だけに使う */
 const html = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><style>
 ${faces}
 *{box-sizing:border-box;margin:0}
 body{width:1200px;height:630px;background:#111110;color:#eeeee8;
  font-family:'Card',"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
  display:flex;flex-direction:column;justify-content:center;padding:0 96px;position:relative;overflow:hidden}
-.enso{position:absolute;top:90px;right:-80px;width:460px;height:460px;opacity:.1}
+.enso{position:absolute;top:90px;right:-80px;width:460px;height:460px;opacity:.22}
 .name{font-size:100px;font-weight:700;letter-spacing:.06em;line-height:1.2}
-.role{font-size:20px;font-weight:500;letter-spacing:.5em;color:#83837b;margin-top:18px}
-.rule{width:84px;height:1px;background:rgba(238,238,232,.3);margin:44px 0 40px}
+.role{font-size:20px;font-weight:500;letter-spacing:.5em;color:#5fd49c;margin-top:18px}
+.rule{width:84px;height:2px;background:#5fd49c;margin:44px 0 40px}
 .poem{font-size:${poemSize}px;font-weight:500;letter-spacing:.06em;white-space:nowrap}
 </style></head><body>
-<svg class="enso" viewBox="0 0 200 200"><path d="M150 42a78 78 0 1 0 22 47" fill="none" stroke="#eeeee8" stroke-width="9" stroke-linecap="round"/></svg>
+<svg class="enso" viewBox="0 0 200 200"><path d="M150 42a78 78 0 1 0 22 47" fill="none" stroke="#5fd49c" stroke-width="9" stroke-linecap="round"/></svg>
 <div class="name">齊藤智都</div>
 <div class="role">歌人</div>
 <div class="rule"></div>
