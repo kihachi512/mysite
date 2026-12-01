@@ -92,8 +92,8 @@
       --rule: rgba(238, 238, 232, 0.18);
       --rule-soft: rgba(238, 238, 232, 0.09);
       --wash: rgba(238, 238, 232, 0.05);
-      --accent: #a9bf9c;          /* 苔の緑。今いる欄・リンクの下線・札だけに使う */
-      --accent-soft: rgba(169, 191, 156, 0.16);
+      --accent: #5fd49c;          /* 翡翠の緑。線・小さな文字・飾りだけに使う */
+      --accent-soft: rgba(95, 212, 156, 0.16);
       --measure: 46rem;
     }
 
@@ -228,7 +228,7 @@
     .lead a:hover,
     .lead a:focus-visible { color: var(--accent); border-bottom-color: var(--accent); }
 
-    /* 文字を選んだときの色も苔色に */
+    /* 文字を選んだときの色も差し色に */
     ::selection { background: var(--accent-soft); color: var(--ink); }
 
     .note {
@@ -303,7 +303,7 @@
       white-space: nowrap;
     }
 
-    .signature-by { display: block; color: var(--accent); }
+    .signature-by { display: block; color: var(--ink-soft); }
 
     /* ---------- profile ---------- */
     dl.facts {
@@ -418,7 +418,7 @@
       color: var(--ink-faint);
     }
 
-    /* 結果の札（佳作・紹介など）：苔色の細い枠で、一覧の中で静かに目に留まるように */
+    /* 結果の札（佳作・紹介など）：差し色の細い枠で、一覧の中で静かに目に留まるように */
     .result {
       grid-column: 2;
       grid-row: 1;
@@ -903,7 +903,7 @@
     renderWorks();
     renderSelected();
 
-    /* いま読んでいる欄を、上のメニューで苔色にします */
+    /* いま読んでいる欄を、上のメニューで差し色にします */
     if (typeof window !== 'undefined' && 'IntersectionObserver' in window) {
       const navLinks = [...document.querySelectorAll('nav.site a')];
       const io = new IntersectionObserver((entries) => {
