@@ -101,6 +101,9 @@
 
     html { scroll-behavior: smooth; }
 
+    /* 円相は本文の幅からはみ出して余白まで広がる。そのぶん横にスクロールしないよう切る */
+    html, body { overflow-x: clip; }
+
     body {
       margin: 0;
       background: var(--paper);
@@ -241,11 +244,22 @@
     }
 
     /* ---------- hero ---------- */
+    /* スマホ：名前・読み・肩書き・代表歌（横書き一行）・ひとことの順に縦に並ぶ。
+       PC（760px以上）：左に名前など、右に代表歌を縦書きで大きく立て、その後ろに円相 */
     .hero {
       position: relative;
       padding: 96px 0 24px;
-      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "name" "yomi" "role" "sig" "lead";
+      align-items: start;
     }
+
+    .hero-name { grid-area: name; }
+    .hero-yomi { grid-area: yomi; }
+    .hero-role { grid-area: role; justify-self: start; }
+    .signature { grid-area: sig; }
+    .hero .lead { grid-area: lead; }
 
     .enso {
       position: absolute;
@@ -257,6 +271,15 @@
       opacity: 0.22;
       pointer-events: none;
     }
+
+    /* 開いたときに、円相が筆で描くように一度だけ一周する */
+    .enso path {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      animation: enso-draw 1.8s cubic-bezier(0.6, 0, 0.3, 1) 0.25s forwards;
+    }
+
+    @keyframes enso-draw { to { stroke-dashoffset: 0; } }
 
     @media (max-width: 640px) {
       .enso { width: 180px; height: 180px; top: 48px; right: -46px; }
@@ -292,7 +315,7 @@
 
     .hero p { position: relative; max-width: 34rem; }
 
-    /* 代表歌：どの画面幅でも一行のまま読めるよう、幅に合わせて字を縮めます */
+    /* 代表歌：スマホでは、どの画面幅でも一行のまま読めるよう幅に合わせて字を縮めます */
     .signature {
       position: relative;
       margin: 0 0 40px;
@@ -304,6 +327,46 @@
     }
 
     .signature-by { display: block; color: var(--ink-soft); }
+
+    @media (min-width: 760px) {
+      /* 左の名前などのまとまりは、縦書きの歌の高さの中で上下中央に置く */
+      .hero {
+        padding: 80px 0 48px;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: 1fr auto auto auto auto 1fr;
+        grid-template-areas:
+          ".    sig"
+          "name sig"
+          "yomi sig"
+          "role sig"
+          "lead sig"
+          ".    sig";
+        column-gap: 40px;
+      }
+
+      .hero .lead { margin-bottom: 0; }
+
+      /* 縦書きの代表歌。作者名は左の列の下端にそろえる */
+      .signature {
+        writing-mode: vertical-rl;
+        font-size: 19px;
+        letter-spacing: 0.08em;
+        line-height: 2.4;
+        margin: 0 14px 0 0;
+      }
+
+      .signature-by {
+        font-size: 0.72em;
+        letter-spacing: 0.24em;
+        text-align: end;
+      }
+
+      .enso { top: 36px; right: -128px; width: 340px; height: 340px; opacity: 0.2; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .enso path { animation: none; stroke-dashoffset: 0; }
+    }
 
     /* ---------- profile ---------- */
     dl.facts {
@@ -438,14 +501,22 @@
       .year-label { padding: 0 0 6px; }
     }
 
-    /* ---------- netprint ---------- */
-    .np-list { display: grid; gap: 18px; }
+    /* ---------- netprint：切り取り線のある券のような見た目 ---------- */
+    .np-list { display: grid; gap: 22px; }
 
     .np {
-      border: 1px solid var(--rule-soft);
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 15.5rem;
+      border: 1px solid var(--rule);
+      border-radius: 12px;
       background: var(--panel);
-      padding: 22px 24px;
+      overflow: hidden;
     }
+
+    .np.no-codes { grid-template-columns: minmax(0, 1fr); }
+
+    .np-main { padding: 24px 26px 22px; min-width: 0; }
 
     .np-head { margin-bottom: 10px; }
 
@@ -462,17 +533,71 @@
       grid-template-columns: max-content 1fr;
       gap: 2px 20px;
       font-size: 13px;
-      border-top: 1px solid var(--rule-soft);
-      padding-top: 12px;
     }
 
     .np-meta dt { color: var(--ink-faint); letter-spacing: 0.14em; }
     .np-meta dd { margin: 0; }
-    .np-meta dd.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.14em; color: var(--accent); }
 
-    @media (max-width: 560px) {
-      .np { padding: 20px 18px; }
-      .np-meta { gap: 2px 14px; }
+    /* 右側の半券：予約番号を大きく。左の縁が切り取り線、上下に丸い切り欠き */
+    .np-codes {
+      position: relative;
+      display: grid;
+      align-content: center;
+      gap: 14px;
+      padding: 24px 24px 22px 28px;
+      border-left: 1px dashed var(--rule);
+      background: linear-gradient(135deg, var(--accent-soft), transparent 70%);
+    }
+
+    .np-codes::before,
+    .np-codes::after {
+      content: "";
+      position: absolute;
+      left: -11px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+    }
+
+    .np-codes::before { top: -11px; }
+    .np-codes::after { bottom: -11px; }
+
+    .np-codes-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.3em;
+      color: var(--accent);
+      margin: 0;
+    }
+
+    .np-code { display: grid; gap: 2px; }
+    .np-code span { font-size: 12px; letter-spacing: 0.14em; color: var(--ink-faint); }
+
+    .np-code b {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+
+    @media (max-width: 620px) {
+      .np { grid-template-columns: minmax(0, 1fr); }
+      .np-main { padding: 22px 20px 20px; }
+      .np-codes {
+        border-left: 0;
+        border-top: 1px dashed var(--rule);
+        padding: 22px 20px 20px;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 16px;
+      }
+      .np-codes-label { grid-column: 1 / -1; }
+      .np-codes::before { top: -11px; left: -11px; }
+      .np-codes::after { top: -11px; bottom: auto; left: auto; right: -11px; }
+      .np-code b { font-size: 18px; }
     }
 
     .empty {
@@ -566,7 +691,7 @@
   <main id="top">
     <section class="hero">
       <svg class="enso" viewBox="0 0 200 200" aria-hidden="true">
-        <path d="M150 42a78 78 0 1 0 22 47" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" />
+        <path d="M150 42a78 78 0 1 0 22 47" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" pathLength="100" />
       </svg>
       <h1 class="hero-name">齊藤智都</h1>
       <p class="hero-yomi">さいとう ともひろ</p>
@@ -860,19 +985,24 @@
         const title = n.url
           ? `<a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">${esc(n.title)}</a>`
           : esc(n.title);
+        const codes = [
+          n.seven ? `<div class="np-code"><span>セブン-イレブン</span><b>${esc(n.seven)}</b></div>` : '',
+          n.network ? `<div class="np-code"><span>ファミマ・ローソン</span><b>${esc(n.network)}</b></div>` : ''
+        ].join('');
         return `
-          <article class="np">
-            <div class="np-head">
-              <h3>${title}</h3>
+          <article class="np${codes ? '' : ' no-codes'}">
+            <div class="np-main">
+              <div class="np-head">
+                <h3>${title}</h3>
+              </div>
+              ${n.desc ? `<p class="np-desc">${esc(n.desc)}</p>` : ''}
+              <dl class="np-meta">
+                <dt>発行日</dt><dd>${esc(n.issued)}</dd>
+                <dt>印刷期限</dt><dd>${esc(n.until)}</dd>
+                ${n.authors ? `<dt>参加者</dt><dd>${esc(n.authors)}</dd>` : ''}
+              </dl>
             </div>
-            ${n.desc ? `<p class="np-desc">${esc(n.desc)}</p>` : ''}
-            <dl class="np-meta">
-              <dt>発行日</dt><dd>${esc(n.issued)}</dd>
-              <dt>印刷期限</dt><dd>${esc(n.until)}</dd>
-              ${n.authors ? `<dt>参加者</dt><dd>${esc(n.authors)}</dd>` : ''}
-              ${n.seven ? `<dt>セブン</dt><dd class="code">${esc(n.seven)}</dd>` : ''}
-              ${n.network ? `<dt>ファミマ・ローソン</dt><dd class="code">${esc(n.network)}</dd>` : ''}
-            </dl>
+            ${codes ? `<div class="np-codes"><p class="np-codes-label">予約番号</p>${codes}</div>` : ''}
           </article>`;
       }).join('');
     }
