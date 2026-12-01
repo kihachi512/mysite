@@ -163,7 +163,6 @@
       .poems p { letter-spacing: 0; }
       header.site { padding: 10px 18px; }
       footer.site { padding: 10px 18px 14px; }
-      .hint { display: none; }
     }
 
     .tate .colophon {
@@ -189,6 +188,11 @@
       color: var(--ink-faint);
     }
 
+
+    /* 掲載誌へのリンクがないページでは、下の帯ごと出しません */
+    footer.site { justify-content: flex-end; }
+    footer.site:not(:has(a)) { display: none; }
+
   </style>
 </head>
 <body>
@@ -202,13 +206,24 @@
     <div class="poems">
 {{COLUMNS}}
     </div>
-    <p class="colophon">{{ZINE_SUFFIX}}全{{COUNT_KANJI}}首</p>
-  </main>
+{{COLOPHON}}  </main>
 
   <footer class="site">
-    <span class="hint">横にスクロールしてお読みください</span>
     {{ZINE_LINK}}
   </footer>
+
+  <script>
+    /* マウスのホイール（縦の回転）でも、縦書きの本文が横に進むようにします */
+    (() => {
+      const tate = document.querySelector('.tate');
+      if (!tate) return;
+      tate.addEventListener('wheel', (e) => {
+        if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        tate.scrollLeft -= e.deltaY;
+        e.preventDefault();
+      }, { passive: false });
+    })();
+  </script>
 
 </body>
 </html>

@@ -132,7 +132,7 @@ const html = template
   .replaceAll('{{SITE}}', SITE)
   .replaceAll('{{COLUMNS}}', columns)
   .replaceAll('{{ZINE}}', esc(zine))
-  .replaceAll('{{ZINE_SUFFIX}}', zine ? `${esc(kanjiNumbers(zine))}寄稿<br />` : '')
+  .replaceAll('{{COLOPHON}}', zine ? `    <p class="colophon">${esc(kanjiNumbers(zine))}寄稿</p>\n` : '')
   .replaceAll('{{ZINE_JSONLD}}', zine
     ? `,\n        "isPartOf": { "@type": "Book", "name": "${esc(zine)}"${zineUrl ? `, "url": "${esc(zineUrl)}"` : ''} }`
     : '')
