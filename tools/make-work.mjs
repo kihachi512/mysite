@@ -137,7 +137,7 @@ const html = template
     ? `,\n        "isPartOf": { "@type": "Book", "name": "${esc(zine)}"${zineUrl ? `, "url": "${esc(zineUrl)}"` : ''} }`
     : '')
   .replaceAll('{{ZINE_LINK}}', zineUrl
-    ? `<a class="back" href="${esc(zineUrl)}" target="_blank" rel="noopener noreferrer">掲載誌を見る</a>`
+    ? `<a class="ext" href="${esc(zineUrl)}" target="_blank" rel="noopener noreferrer">掲載誌</a>`
     : '<span></span>');
 
 const out = path.join(root, 'apps/frontend/public/works', `${slug}.html`);
