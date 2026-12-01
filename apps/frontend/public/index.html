@@ -193,7 +193,7 @@
       font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.3em;
-      color: var(--ink-faint);
+      color: var(--accent);
       margin: 0 0 6px;
       text-transform: uppercase;
     }
@@ -205,6 +205,7 @@
       margin: 0 0 28px;
       padding-bottom: 14px;
       border-bottom: 1px solid var(--rule);
+      background: linear-gradient(var(--accent), var(--accent)) 0 100% / 2.4em 1px no-repeat;
     }
 
     h3 {
@@ -217,6 +218,18 @@
     p { margin: 0 0 1.4em; }
 
     .lead { color: var(--ink-soft); }
+
+    .lead a {
+      text-decoration: none;
+      border-bottom: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .lead a:hover,
+    .lead a:focus-visible { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* 文字を選んだときの色も苔色に */
+    ::selection { background: var(--accent-soft); color: var(--ink); }
 
     .note {
       font-size: 13px;
@@ -240,7 +253,8 @@
       right: -34px;
       width: 260px;
       height: 260px;
-      opacity: 0.09;
+      color: var(--accent);
+      opacity: 0.22;
       pointer-events: none;
     }
 
@@ -272,7 +286,7 @@
       font-size: 12px;
       font-weight: 500;
       letter-spacing: 0.34em;
-      color: var(--ink-faint);
+      color: var(--accent);
       margin-bottom: 28px;
     }
 
@@ -289,7 +303,7 @@
       white-space: nowrap;
     }
 
-    .signature-by { display: block; color: var(--ink-soft); }
+    .signature-by { display: block; color: var(--accent); }
 
     /* ---------- profile ---------- */
     dl.facts {
@@ -341,7 +355,7 @@
       font-weight: 500;
       letter-spacing: 0.18em;
       font-variant-numeric: tabular-nums;
-      color: var(--ink-faint);
+      color: var(--accent);
       margin: 0;
       padding-top: 14px;
     }
@@ -454,7 +468,7 @@
 
     .np-meta dt { color: var(--ink-faint); letter-spacing: 0.14em; }
     .np-meta dd { margin: 0; }
-    .np-meta dd.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.14em; }
+    .np-meta dd.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.14em; color: var(--accent); }
 
     @media (max-width: 560px) {
       .np { padding: 20px 18px; }
@@ -523,7 +537,9 @@
 
     .foot-text { display: grid; gap: 6px; line-height: 1.8; }
 
-    .to-top { text-decoration: none; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+    .to-top { text-decoration: none; border-bottom: 1px solid var(--rule); white-space: nowrap; transition: color 0.2s ease, border-color 0.2s ease; }
+    .to-top:hover,
+    .to-top:focus-visible { color: var(--accent); border-bottom-color: var(--accent); }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
